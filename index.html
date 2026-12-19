@@ -3,430 +3,621 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>کاتالوگ هوشمند THE GRID | سامانه تمرین واکنش و رقص‌پای تکواندو</title>
-<meta name="description" content="طراحی و ساخت تخصصی برای باشگاه‌های تکواندو و ورزش‌های رزمی — افزایش سرعت واکنش، چابکی و رقص‌پای کیوروگی" />
-<link rel="preconnect" href="https://cdn.jsdelivr.net" />
-<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+<title>کاتالوگ هوشمند THE GRID | سامانه تمرین واکنش و چابکی تکواندو</title>
 <style>
-  :root {
-    --bg: #050508;
-    --card: #0e0e15;
-    --neon-pink: #ff1e8e;
-    --neon-cyan: #00e5ff;
-    --gold: #ffb800;
-    --text: #f3f4f8;
-    --muted: #9ca3b8;
-  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
   body {
-    background: radial-gradient(circle at 50% 0%, rgba(255, 30, 142, 0.14), transparent 45%), var(--bg);
-    color: var(--text);
-    font-family: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+    background: radial-gradient(circle at 50% 0%, rgba(255, 30, 142, 0.16), transparent 45%), #050508;
+    color: #f3f4f8;
+    font-family: Tahoma, "Segoe UI", Arial, sans-serif;
     line-height: 1.7;
-    padding-bottom: 92px;
+    padding-bottom: 96px;
     overflow-x: hidden;
   }
   .container { max-width: 540px; margin: 0 auto; padding: 14px; }
 
-  /* Header */
+  /* پنل اختصاصی مربی (در فایل خروجی مشتری به صورت خودکار حذف می‌شود) */
+  .owner-box {
+    background: linear-gradient(135deg, #1b102e, #0d1b2a);
+    border: 2px dashed #00e5ff;
+    border-radius: 16px; padding: 14px; margin-bottom: 18px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.8);
+  }
+  .owner-box h3 { color: #00e5ff; font-size: 14px; margin-bottom: 6px; }
+  .owner-box p { color: #cbd5e1; font-size: 11.5px; margin-bottom: 10px; }
+  .owner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .owner-grid input {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.22); background: rgba(0,0,0,0.45);
+    color: #fff; font-family: inherit; font-size: 12px;
+  }
+  .owner-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .btn-owner {
+    flex: 1; padding: 10px; border-radius: 10px; border: none;
+    font-family: inherit; font-size: 12px; font-weight: bold; cursor: pointer;
+  }
+  .btn-preview { background: rgba(255,255,255,0.14); color: #fff; }
+  .btn-export { background: linear-gradient(90deg, #00c853, #00bfa5); color: #000; }
+
+  /* هدر کاتالوگ */
   .top-badge {
     display: flex; align-items: center; justify-content: space-between;
-    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,30,142,0.3);
-    padding: 8px 14px; border-radius: 99px; font-size: 12px; margin-bottom: 12px;
-    backdrop-filter: blur(8px);
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,30,142,0.35);
+    padding: 7px 14px; border-radius: 99px; font-size: 11.5px; margin-bottom: 12px;
   }
   .pulse-dot {
     display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-    background: var(--neon-pink); box-shadow: 0 0 10px var(--neon-pink);
-    margin-left: 6px; animation: pulse 1.4s infinite;
+    background: #ff1e8e; box-shadow: 0 0 10px #ff1e8e;
+    margin-left: 6px; animation: blink 1.2s infinite;
   }
-  @keyframes pulse { 50% { opacity: 0.3; transform: scale(0.85); } }
+  @keyframes blink { 50% { opacity: 0.25; } }
 
-  .hero-title { text-align: center; margin: 10px 0 14px; }
-  .hero-title h1 {
-    font-size: 26px; font-weight: 900; letter-spacing: 0.02em;
-    background: linear-gradient(90deg, #fff, #ff7ac6, #00e5ff);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  }
-  .hero-title p { color: var(--muted); font-size: 13.5px; margin-top: 4px; }
+  .hero-title { text-align: center; margin: 8px 0 14px; }
+  .hero-title h1 { font-size: 24px; font-weight: 900; color: #ffffff; text-shadow: 0 0 22px rgba(255,30,142,0.55); }
+  .hero-title p { color: #a0a8be; font-size: 13px; margin-top: 4px; }
 
-  /* Interactive Canvas Stage */
-  .stage-card {
+  /* استیج تیزر زنده */
+  .stage-wrap {
     position: relative; border-radius: 20px; overflow: hidden;
-    background: #020204;
-    border: 1px solid rgba(255, 30, 142, 0.35);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.9), 0 0 45px rgba(255, 30, 142, 0.16);
+    background: #020205;
+    border: 1px solid rgba(255, 30, 142, 0.42);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.92), 0 0 45px rgba(255, 30, 142, 0.18);
   }
-  canvas#gridStage { width: 100%; height: auto; display: block; touch-action: manipulation; cursor: pointer; }
-  .sound-btn {
-    position: absolute; top: 12px; left: 12px; z-index: 20;
-    background: rgba(10,10,16,0.78); color: #fff;
-    border: 1px solid rgba(255,255,255,0.2); border-radius: 99px;
-    padding: 5px 12px; font-family: inherit; font-size: 11.5px; font-weight: 700;
-    cursor: pointer; backdrop-filter: blur(6px);
-  }
-  .sound-btn.on { border-color: var(--neon-cyan); color: var(--neon-cyan); }
+  canvas#gridCanvas { width: 100%; height: auto; display: block; cursor: pointer; touch-action: manipulation; }
 
-  /* Mode Switcher */
-  .mode-bar {
-    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
-    margin-top: 12px;
+  .stage-top-bar {
+    position: absolute; top: 10px; left: 10px; right: 10px; z-index: 15;
+    display: flex; justify-content: space-between; gap: 6px; pointer-events: none;
   }
-  .mode-btn {
-    background: rgba(255,255,255,0.05); color: #ddd;
-    border: 1px solid rgba(255,255,255,0.12); border-radius: 12px;
-    padding: 10px 8px; font-family: inherit; font-size: 12.5px; font-weight: 700;
-    cursor: pointer; transition: 0.2s; text-align: center;
+  .stage-pill {
+    pointer-events: auto;
+    background: rgba(8, 8, 16, 0.82); color: #fff;
+    border: 1px solid rgba(255,255,255,0.22); border-radius: 99px;
+    padding: 5px 12px; font-family: inherit; font-size: 11px; font-weight: bold;
+    cursor: pointer;
   }
-  .mode-btn.active {
-    background: linear-gradient(135deg, rgba(255,30,142,0.28), rgba(0,229,255,0.18));
-    border-color: var(--neon-pink); color: #fff;
-    box-shadow: 0 0 18px rgba(255,30,142,0.3);
+  .stage-pill.active-pill { border-color: #00e5ff; color: #00e5ff; }
+
+  /* نوار پیشرفت تیزر */
+  .timeline-bar {
+    height: 4px; width: 100%; background: rgba(255,255,255,0.1);
   }
-  .mode-btn.play-game {
+  .timeline-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, #ff1e8e, #00e5ff);
+    transition: width 0.1s linear;
+  }
+
+  /* دکمه‌های کنترل حالت‌ها */
+  .mode-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px;
+  }
+  .m-btn {
+    background: rgba(255,255,255,0.06); color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.14); border-radius: 12px;
+    padding: 10px 8px; font-family: inherit; font-size: 12px; font-weight: bold;
+    cursor: pointer; transition: transform 0.12s, background 0.2s;
+  }
+  .m-btn:active { transform: scale(0.96); }
+  .m-btn.active {
+    background: linear-gradient(135deg, rgba(255,30,142,0.38), rgba(0,229,255,0.22));
+    border-color: #ff1e8e; color: #fff;
+    box-shadow: 0 0 18px rgba(255,30,142,0.35);
+  }
+  .m-btn.game-btn {
     grid-column: span 2;
-    background: linear-gradient(90deg, rgba(0,229,255,0.16), rgba(255,30,142,0.2));
-    border-color: rgba(0,229,255,0.45); color: #aff7ff;
+    background: linear-gradient(90deg, rgba(0,229,255,0.18), rgba(255,30,142,0.22));
+    border-color: #00e5ff; color: #b8f8ff; font-size: 12.5px;
   }
-  .mode-btn.play-game.active {
-    background: linear-gradient(90deg, #00b8d4, #ff1e8e); color: #fff;
+  .m-btn.game-btn.active {
+    background: linear-gradient(90deg, #0097a7, #d81b60); color: #fff;
   }
 
-  /* Sections */
-  .section {
-    background: var(--card);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 18px; padding: 18px; margin-top: 18px;
+  /* کارت‌های اطلاعات کاتالوگ */
+  .card {
+    background: #0d0d14; border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 18px; padding: 16px; margin-top: 16px;
   }
-  .section h2 {
-    font-size: 17px; font-weight: 800; margin-bottom: 12px;
-    display: flex; align-items: center; gap: 8px; color: #fff;
-  }
-  .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .f-item {
+  .card h2 { font-size: 15.5px; color: #fff; margin-bottom: 12px; border-right: 3px solid #ff1e8e; padding-right: 8px; }
+  .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .feat {
     background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
-    border-radius: 12px; padding: 12px;
+    border-radius: 12px; padding: 11px;
   }
-  .f-item .icon { font-size: 22px; margin-bottom: 4px; }
-  .f-item h3 { font-size: 13.5px; font-weight: 800; color: #ff85c8; margin-bottom: 4px; }
-  .f-item p { font-size: 12px; color: var(--muted); line-height: 1.55; }
+  .feat h3 { font-size: 12.5px; color: #ff85c8; margin-bottom: 4px; }
+  .feat p { font-size: 11.5px; color: #9ca3b8; line-height: 1.55; }
 
-  .spec-list { list-style: none; }
-  .spec-list li {
-    display: flex; justify-content: space-between; align-items: center;
-    padding: 9px 0; border-bottom: 1px dashed rgba(255,255,255,0.09);
-    font-size: 13px;
+  .spec-row {
+    display: flex; justify-content: space-between; padding: 8px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.09); font-size: 12.5px;
   }
-  .spec-list li:last-child { border-bottom: none; }
-  .spec-list span:first-child { color: var(--muted); }
-  .spec-list span:last-child { font-weight: 700; color: #fff; }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row span:first-child { color: #9ca3b8; }
+  .spec-row span:last-child { color: #fff; font-weight: bold; }
 
-  /* Coach Trust Card */
-  .trust-box {
-    background: linear-gradient(135deg, rgba(255,30,142,0.12), rgba(0,229,255,0.08));
-    border: 1px solid rgba(255,30,142,0.3);
-    border-radius: 18px; padding: 16px; margin-top: 18px;
+  .coach-card {
+    background: linear-gradient(135deg, rgba(255,30,142,0.13), rgba(0,229,255,0.08));
+    border: 1px solid rgba(255,30,142,0.32);
+    border-radius: 18px; padding: 15px; margin-top: 16px;
   }
-  .trust-box h3 { font-size: 15px; color: #ff9ed2; margin-bottom: 6px; }
-  .trust-box p { font-size: 13px; color: #dce0ec; }
+  .coach-card h3 { font-size: 14px; color: #ff9ed2; margin-bottom: 5px; }
+  .coach-card p { font-size: 12.5px; color: #dce0ec; }
 
-  /* Price Card */
-  .price-card {
+  .price-box {
     text-align: center;
-    background: radial-gradient(circle at 50% 0%, rgba(255,184,0,0.15), transparent 70%), var(--card);
-    border: 1px solid rgba(255,184,0,0.4);
-    border-radius: 20px; padding: 20px 16px; margin-top: 18px;
+    background: radial-gradient(circle at 50% 0%, rgba(255,184,0,0.16), transparent 70%), #0d0d14;
+    border: 1px solid rgba(255,184,0,0.45);
+    border-radius: 18px; padding: 18px 14px; margin-top: 16px;
   }
-  .price-badge {
-    display: inline-block; background: rgba(255,184,0,0.18); color: var(--gold);
+  .price-tag {
+    display: inline-block; background: rgba(255,184,0,0.16); color: #ffb800;
     border: 1px solid rgba(255,184,0,0.4); border-radius: 99px;
-    padding: 3px 12px; font-size: 11.5px; font-weight: 800; margin-bottom: 8px;
+    padding: 3px 12px; font-size: 11px; font-weight: bold;
   }
-  .price-amount { font-size: 28px; font-weight: 900; color: #fff; margin: 6px 0; }
-  .price-sub { font-size: 12.5px; color: var(--muted); }
+  .price-val { font-size: 25px; font-weight: 900; color: #fff; margin: 8px 0 4px; }
+  .price-note { font-size: 12px; color: #9ca3b8; }
 
-  /* Sticky Action Footer */
-  .sticky-cta {
+  /* نوار چسبان تماس پایین صفحه */
+  .sticky-footer {
     position: fixed; bottom: 0; left: 0; right: 0; z-index: 100;
-    background: rgba(8, 8, 14, 0.92); backdrop-filter: blur(14px);
-    border-top: 1px solid rgba(255,255,255,0.12);
-    padding: 10px 14px;
+    background: rgba(8, 8, 14, 0.94);
+    border-top: 1px solid rgba(255,255,255,0.14);
+    padding: 10px 12px;
   }
-  .cta-inner {
+  .footer-btns {
     max-width: 540px; margin: 0 auto;
     display: grid; grid-template-columns: 1.2fr 1.2fr 0.8fr; gap: 8px;
   }
-  .btn-cta {
-    display: flex; align-items: center; justify-content: center; gap: 6px;
-    text-decoration: none; font-weight: 800; font-size: 13px;
-    padding: 12px 8px; border-radius: 12px; text-align: center;
+  .cta-btn {
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none; font-family: inherit; font-weight: bold; font-size: 12.5px;
+    padding: 11px 6px; border-radius: 11px; border: none; cursor: pointer; text-align: center;
   }
-  .btn-call {
-    background: linear-gradient(90deg, #ff1e8e, #ff0055); color: #fff;
-    box-shadow: 0 4px 20px rgba(255,30,142,0.45);
+  .cta-call { background: linear-gradient(90deg, #ff1e8e, #ff0055); color: #fff; box-shadow: 0 4px 16px rgba(255,30,142,0.4); }
+  .cta-wa { background: linear-gradient(90deg, #00c853, #009624); color: #fff; box-shadow: 0 4px 16px rgba(0,200,83,0.35); }
+  .cta-ig { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+
+  /* پنجره نمایش شماره تماس (مخصوص کامپیوتر و موبایل) */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 500;
+    display: none; align-items: center; justify-content: center; padding: 16px;
   }
-  .btn-wa {
-    background: linear-gradient(90deg, #00c853, #009624); color: #fff;
-    box-shadow: 0 4px 18px rgba(0,200,83,0.35);
+  .modal-bg.show { display: flex; }
+  .modal-card {
+    background: #141420; border: 1px solid #ff1e8e; border-radius: 18px;
+    padding: 20px; max-width: 340px; width: 100%; text-align: center;
   }
-  .btn-ig {
-    background: rgba(255,255,255,0.09); color: #fff;
-    border: 1px solid rgba(255,255,255,0.18);
+  .modal-phone {
+    font-size: 22px; font-weight: 900; color: #00e5ff; direction: ltr;
+    background: rgba(0,0,0,0.4); padding: 10px; border-radius: 10px; margin: 12px 0;
   }
 </style>
 </head>
 <body>
 
+<!-- داده پیش‌فرض امن (بدون نیاز به دستکاری دستی) -->
+<script id="catalog-config" type="application/json">
+{"coachName":"مهندس سازنده (مربی تکواندو)","phone":"09120000000","instagram":"thegrid_tkd","price":"۱۲,۵۰۰,۰۰۰ تومان"}
+</script>
+
 <div class="container">
+
+  <!-- پنل اختصاصی تنظیمات شما (فقط روی کامپیوتر شما نمایش داده می‌شود و در فایل دانلودی حذف می‌گردد) -->
+  <div class="owner-box" id="ownerPanel">
+    <h3>🛠️ تنظیم مشخصات شما (بدون نیاز به ویرایش کد!)</h3>
+    <p>مشخصات خودتان را در کادرهای زیر بنویسید و دکمه سبز «دانلود فایل نهایی مشتری» را بزنید. در فایل نهایی این کادر آبی کاملاً حذف می‌شود.</p>
+    <div class="owner-grid">
+      <input type="text" id="inName" placeholder="نام شما (مثلاً: مهندس علی رضایی)" />
+      <input type="text" id="inPhone" placeholder="شماره موبایل (مثلاً: 09121234567)" />
+      <input type="text" id="inPrice" placeholder="قیمت (مثلاً: ۱۲,۵۰۰,۰۰۰ تومان)" />
+      <input type="text" id="inIg" placeholder="آیدی اینستاگرام بدون @" />
+    </div>
+    <div class="owner-actions">
+      <button type="button" class="btn-owner btn-preview" id="btnApplyPreview">🔄 اعمال پیش‌نمایش</button>
+      <button type="button" class="btn-owner btn-export" id="btnExportHtml">📥 دانلود فایل نهایی مشتری (index.html)</button>
+    </div>
+  </div>
+
   <div class="top-badge">
-    <span><span class="pulse-dot"></span>تولید تخصصی مهندسی ورزشی</span>
-    <span style="color:#00e5ff; font-weight:700;">ویژه باشگاه‌های تکواندو 🥋</span>
+    <span><span class="pulse-dot"></span>طراحی و تولید تخصصی ورزشی</span>
+    <span style="color:#00e5ff; font-weight:bold;">ویژه باشگاه‌های تکواندو 🥋</span>
   </div>
 
   <div class="hero-title">
-    <h1 id="uiProductName">سامانه هوشمند THE GRID</h1>
+    <h1>سامانه هوشمند THE GRID</h1>
     <p>پد نئونی ۳×۳ تمرین سرعت واکنش، چابکی و رقص‌پای کیوروگی</p>
   </div>
 
-  <!-- Live Animated & Interactive Stage -->
-  <div class="stage-card">
-    <button class="sound-btn" id="soundBtn">🔇 صدای ضربه: خاموش</button>
-    <canvas id="gridStage" width="720" height="920"></canvas>
+  <!-- صفحه نمایش تیزر زنده و تعاملی -->
+  <div class="stage-wrap">
+    <div class="stage-top-bar">
+      <button type="button" class="stage-pill" id="btnSound">🔇 صدای ضربه: خاموش</button>
+      <button type="button" class="stage-pill active-pill" id="btnPlayPause">⏸ توقف تیزر</button>
+    </div>
+    <canvas id="gridCanvas" width="720" height="940"></canvas>
+    <div class="timeline-bar"><div class="timeline-fill" id="tlFill"></div></div>
   </div>
 
-  <!-- Interactive Mode Selector -->
-  <div class="mode-bar">
-    <button class="mode-btn active" data-mode="auto">🎬 تیزر خودکار همه حالات</button>
-    <button class="mode-btn" data-mode="single">⚡ تک‌پا (سرعت واکنش)</button>
-    <button class="mode-btn" data-mode="two">🥋 دوپا (رقص‌پا و تغییر گارد)</button>
-    <button class="mode-btn" data-mode="flow">🔥 سرعت انفجاری + کش</button>
-    <button class="mode-btn play-game" data-mode="game">🎮 تست زنده روی گوشی! (روی پدهای روشن ضربه بزنید)</button>
+  <!-- دکمه‌های تعاملی تغییر حالت -->
+  <div class="mode-grid">
+    <button type="button" class="m-btn active" data-mode="auto">🎬 پخش تیزر کامل (همه حالات)</button>
+    <button type="button" class="m-btn" data-mode="single">⚡ حالت تک‌پا (سرعت واکنش)</button>
+    <button type="button" class="m-btn" data-mode="two">🥋 حالت دوپا (رقص‌پا و گارد)</button>
+    <button type="button" class="m-btn" data-mode="flow">🔥 سرعت انفجاری + کش کمر</button>
+    <button type="button" class="m-btn game-btn" data-mode="game">🎮 تست زنده توسط شما! (روی پدهای روشن ضربه بزنید)</button>
   </div>
 
-  <!-- Why Taekwondo Coaches Love It -->
-  <div class="section">
-    <h2>🏆 چرا هر باشگاه تکواندو به THE GRID نیاز دارد؟</h2>
-    <div class="feature-grid">
-      <div class="f-item">
-        <div class="icon">⚡</div>
-        <h3>واکنش زیر ۲۰۰ میلی‌ثانیه</h3>
-        <p>تقویت ارتباط عصب و عضله هنرجو برای عکس‌العمل سریع در لحظه حمله و ضدحمله.</p>
+  <!-- مزایا -->
+  <div class="card">
+    <h2>🏆 چرا مربیان تکواندو THE GRID را انتخاب می‌کنند؟</h2>
+    <div class="feat-grid">
+      <div class="feat">
+        <h3>⚡ واکنش زیر ۲۰۰ms</h3>
+        <p>تقویت فوق‌العاده سرعت عصب و عضله هنرجو برای عکس‌العمل در لحظه حمله و ضدحمله.</p>
       </div>
-      <div class="f-item">
-        <div class="icon">🥋</div>
-        <h3>رقص‌پا و سوییچ گارد</h3>
-        <p>حالت اختصاصی روشن شدن هم‌زمان ۲ پد برای تمرین استنس، جابه‌جایی قطری و خروج از شیاپ‌چانگ.</p>
+      <div class="feat">
+        <h3>🥋 رقص‌پا و سوییچ گارد</h3>
+        <p>روشن شدن هم‌زمان ۲ پد نئونی برای تمرین استنس، زاویه‌گیری و مدیریت شیاپ‌چانگ.</p>
       </div>
-      <div class="f-item">
-        <div class="icon">🔥</div>
-        <h3>انگیزه و جذب شاگرد</h3>
-        <p>نورپردازی نئونی خیره‌کننده که محیط باشگاه را مدرن کرده و شور تمرینی بی‌نظیری به هنرجویان می‌دهد.</p>
+      <div class="feat">
+        <h3>🔥 جذب و حفظ هنرجو</h3>
+        <p>ایجاد فضای مدرن، رقابتی و پرانرژی در باشگاه که هنرجویان عاشق تمرین با آن می‌شوند.</p>
       </div>
-      <div class="f-item">
-        <div class="icon">🛡️</div>
-        <h3>بدنه مقاوم باشگاهی</h3>
-        <p>مهندسی‌شده برای تحمل ضربات مداوم و پرش‌های سنگین رده‌های سنی نونهالان تا بزرگسالان.</p>
+      <div class="feat">
+        <h3>🛡️ استقامت باشگاهی</h3>
+        <p>شاسی و پدهای مقاوم صنعتی برای تحمل ضربات پرشی سنگین در تمام رده‌های سنی.</p>
       </div>
     </div>
   </div>
 
-  <!-- Technical Specs -->
-  <div class="section">
-    <h2>⚙️ مشخصات فنی دستگاه</h2>
-    <ul class="spec-list">
-      <li><span>چیدمان ماتریس</span><span>۹ پد هوشمند (شبکه ۳×۳ استاندارد)</span></li>
-      <li><span>مدهای تمرینی</span><span>تک‌پا، جفت‌پا (گارد)، ریتم سرعتی، رقابتی</span></li>
-      <li><span>سیستم نوری</span><span>نئون پرنور با دید عالی در نور سالن</span></li>
-      <li><span>تمرین ترکیبی</span><span>قابلیت استفاده هم‌زمان با کش مقاومتی کمر</span></li>
-      <li><span>گارانتی و خدمات</span><span id="uiWarranty">۱۲ ماه گارانتی + پشتیبانی مستقیم سازنده</span></li>
-    </ul>
+  <!-- مشخصات فنی -->
+  <div class="card">
+    <h2>⚙️ مشخصات فنی سامانه</h2>
+    <div class="spec-row"><span>ساختار ماتریس</span><span>۹ پد هوشمند (چیدمان استاندارد ۳×۳)</span></div>
+    <div class="spec-row"><span>برنامه‌های تمرینی</span><span>تک‌پا، جفت‌پا (گارد)، ریتم فلو، رکوردگیری</span></div>
+    <div class="spec-row"><span>نورپردازی</span><span>نئون دوگانه پرنور (مناسب نور سالن ورزشی)</span></div>
+    <div class="spec-row"><span>تمرین ترکیبی</span><span>سازگار با کش مقاومتی کمر و تمرینات بی‌هوازی</span></div>
+    <div class="spec-row"><span>گارانتی و خدمات</span><span>۱۲ ماه گارانتی + پشتیبانی مستقیم سازنده</span></div>
   </div>
 
-  <!-- Creator / Coach Note -->
-  <div class="trust-box">
-    <h3 id="uiCoachTitle">👨‍🔧 طراحی‌شده توسط مربی تکواندو و مهندس الکترونیک</h3>
-    <p id="uiCoachDesc">
-      استاد گرامی، این دستگاه کپی یا وارداتیِ بی‌کیفیت نیست؛ حاصل ترکیب سال‌ها تجربه مربیگری روی شیاپ‌چانگ و طراحی مهندسی الکترونیک است و تمام نیازهای واقعی مربی و هنرجو در آن دیده شده است.
-    </p>
+  <!-- معرفی سازنده -->
+  <div class="coach-card">
+    <h3 id="txtCoachTitle">🥋 طراحی و ساخت: مهندس سازنده</h3>
+    <p>استاد گرامی، این سامانه حاصل ترکیب تجربه مربیگری تکواندو و مهندسی الکترونیک است؛ تمام جزئیات آن بر اساس نیاز واقعی مربی و هنرجو در باشگاه طراحی شده و با گارانتی مستقیم تقدیم می‌شود.</p>
   </div>
 
-  <!-- Pricing -->
-  <div class="price-card">
-    <div class="price-badge">💎 شرایط ویژه همکاران و مربیان محترم</div>
-    <div class="price-amount" id="uiPrice">تماس بگیرید</div>
-    <div class="price-sub" id="uiPriceNote">ارسال به سراسر کشور + آموزش کامل برنامه‌های تمرینی</div>
+  <!-- قیمت -->
+  <div class="price-box">
+    <span class="price-tag">💎 قیمت ویژه همکاران و مربیان محترم</span>
+    <div class="price-val" id="txtPrice">۱۲,۵۰۰,۰۰۰ تومان</div>
+    <div class="price-note">ارسال به سراسر کشور + ویدیوی آموزشی برنامه‌های تمرینی</div>
+  </div>
+
+</div>
+
+<!-- دکمه‌های تماس پایین صفحه -->
+<div class="sticky-footer">
+  <div class="footer-btns">
+    <button type="button" class="cta-btn cta-call" id="btnCallAction">📞 تماس مستقیم</button>
+    <button type="button" class="cta-btn cta-wa" id="btnWaAction">💬 سفارش واتساپ</button>
+    <button type="button" class="cta-btn cta-ig" id="btnIgAction">📸 اینستاگرام</button>
   </div>
 </div>
 
-<!-- Sticky Bottom Contact Bar -->
-<div class="sticky-cta">
-  <div class="cta-inner">
-    <a href="#" id="btnCall" class="btn-cta btn-call">📞 تماس مستقیم</a>
-    <a href="#" id="btnWa" target="_blank" class="btn-cta btn-wa">💬 سفارش واتساپ</a>
-    <a href="#" id="btnIg" target="_blank" class="btn-cta btn-ig">📸 اینستاگرام</a>
+<!-- مودال نمایش شماره تماس -->
+<div class="modal-bg" id="callModal">
+  <div class="modal-card">
+    <div style="font-size:15px; font-weight:bold; color:#fff;" id="modalCoachName">تماس با سازنده</div>
+    <div class="modal-phone" id="modalPhoneText">09120000000</div>
+    <div style="display:flex; gap:8px;">
+      <a href="#" id="directTelLink" class="cta-btn cta-call" style="flex:1;">📞 شماره‌گیری</a>
+      <button type="button" id="btnCopyPhone" class="cta-btn cta-ig" style="flex:1;">📋 کپی شماره</button>
+    </div>
+    <button type="button" id="btnCloseModal" style="margin-top:10px; background:none; border:none; color:#9ca3b8; cursor:pointer; font-family:inherit; font-size:12px;">بستن پنجره</button>
   </div>
 </div>
 
 <script>
-// ================= تنظیمات شخصی شما (فقط این ۶ خط را ویرایش کنید) =================
-const CONFIG = {
-  productName: "سامانه هوشمند THE GRID",
-  coachName: "مهندس مهدوی"
-  phone: "09134648427",                       // شماره تماس شما
-  whatsapp: "989910716708",                   // شماره واتساپ با 98 بدون صفر اول
-  instagram: "the._.mohaji",             // آیدی اینستاگرام بدون @
-  price: "8میلیون تومان"
-  warranty: "۱۲ ماه گارانتی تعویض و خدمات مستقیم"
-};
-// ==================================================================================
+(function () {
+  // تبدیل اعداد فارسی/عربی به انگلیسی برای شماره‌گیری دقیق
+  function toEngDigits(str) {
+    var p = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+    var a = ['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+    var s = String(str || '');
+    for (var i = 0; i < 10; i++) {
+      s = s.split(p[i]).join(String(i)).split(a[i]).join(String(i));
+    }
+    return s;
+  }
 
-// اعمال خودکار مشخصات شما در کل کاتالوگ
-document.getElementById('uiProductName').textContent = CONFIG.productName;
-document.getElementById('uiCoachTitle').textContent = `🥋 طراحی و ساخت: ${CONFIG.coachName}`;
-document.getElementById('uiPrice').textContent = CONFIG.price;
-document.getElementById('uiWarranty').textContent = CONFIG.warranty;
-document.getElementById('btnCall').href = `tel:${CONFIG.phone}`;
-document.getElementById('btnWa').href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent('سلام استاد وقت بخیر، کاتالوگ دیجیتال دستگاه THE GRID رو دیدم، برای سفارش و شرایط همکاری راهنمایی می‌فرمایید؟')}`;
-document.getElementById('btnIg').href = `https://instagram.com/${CONFIG.instagram.replace('@','')}`;
+  function formatWaNumber(rawPhone) {
+    var d = toEngDigits(rawPhone).replace(/\D/g, '');
+    if (d.indexOf('09') === 0 && d.length === 11) return '98' + d.substring(1);
+    if (d.indexOf('9') === 0 && d.length === 10) return '98' + d;
+    return d || '989120000000';
+  }
 
-// ================= موتور گرافیکی ۶۰ فریم و تعاملی THE GRID =================
-(() => {
-  const W = 720, H = 920;
-  const cv = document.getElementById('gridStage');
-  const ctx = cv.getContext('2d');
+  // خواندن اطلاعات ذخیره شده
+  var cfgEl = document.getElementById('catalog-config');
+  var CFG = { coachName: 'مهندس سازنده', phone: '09120000000', instagram: 'thegrid_tkd', price: '۱۲,۵۰۰,۰۰۰ تومان' };
+  try {
+    if (cfgEl && cfgEl.textContent) {
+      var parsed = JSON.parse(cfgEl.textContent);
+      if (parsed.coachName) CFG.coachName = parsed.coachName;
+      if (parsed.phone) CFG.phone = parsed.phone;
+      if (parsed.instagram) CFG.instagram = parsed.instagram;
+      if (parsed.price) CFG.price = parsed.price;
+    }
+  } catch (e) {}
 
-  const sceneCv = document.createElement('canvas'); sceneCv.width = W; sceneCv.height = H;
-  const sc = sceneCv.getContext('2d');
-  const bloomCv = document.createElement('canvas'); bloomCv.width = W / 4; bloomCv.height = H / 4;
-  const blc = bloomCv.getContext('2d');
+  function applyConfigToUI() {
+    document.getElementById('txtCoachTitle').textContent = '🥋 طراحی و ساخت: ' + CFG.coachName;
+    document.getElementById('txtPrice').textContent = CFG.price;
+    document.getElementById('modalCoachName').textContent = CFG.coachName;
+    document.getElementById('modalPhoneText').textContent = toEngDigits(CFG.phone);
+    document.getElementById('directTelLink').href = 'tel:' + toEngDigits(CFG.phone).replace(/\s+/g, '');
+  }
+  applyConfigToUI();
 
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const lerp = (a, b, k) => a + (b - a) * k;
+  // مدیریت پنل تنظیمات مربی (اگر در صفحه وجود داشته باشد)
+  var ownerPanel = document.getElementById('ownerPanel');
+  if (ownerPanel) {
+    if (window.location.protocol !== 'file:') {
+      ownerPanel.style.display = 'none';
+    } else {
+      document.getElementById('inName').value = CFG.coachName;
+      document.getElementById('inPhone').value = CFG.phone;
+      document.getElementById('inPrice').value = CFG.price;
+      document.getElementById('inIg').value = CFG.instagram;
 
-  // ساخت هندسه پرسپکتیو ۹ پد (۳×۳)
-  const PADS = [];
-  const cx = 360, yTop = 585, yBot = 805, topW = 400, botW = 625;
-  for (let r = 0; r < 3; r++) {
-    const v = (r + 0.5) / 3;
-    const rowY = yTop + (yBot - yTop) * Math.pow(v, 0.96);
-    const rowW = topW + (botW - topW) * Math.pow(v, 0.96);
-    for (let c = 0; c < 3; c++) {
-      const u = (c + 0.5) / 3 - 0.5;
-      const rx = (rowW / 3) * 0.43;
-      PADS.push({ x: cx + u * rowW * 0.95, y: rowY, rx, ry: rx * 0.48, glow: 0 });
+      var readInputs = function () {
+        CFG.coachName = document.getElementById('inName').value.trim() || CFG.coachName;
+        CFG.phone = toEngDigits(document.getElementById('inPhone').value.trim() || CFG.phone);
+        CFG.price = document.getElementById('inPrice').value.trim() || CFG.price;
+        CFG.instagram = document.getElementById('inIg').value.trim().replace('@', '') || CFG.instagram;
+        cfgEl.textContent = JSON.stringify(CFG);
+        applyConfigToUI();
+      };
+
+      document.getElementById('btnApplyPreview').onclick = function () {
+        readInputs();
+        alert('✅ تغییرات با موفقیت روی صفحه اعمال شد!');
+      };
+
+      document.getElementById('btnExportHtml').onclick = function () {
+        readInputs();
+        var clone = document.documentElement.cloneNode(true);
+        var op = clone.querySelector('#ownerPanel');
+        if (op && op.parentNode) op.parentNode.removeChild(op);
+        var htmlContent = '<!DOCTYPE html>\n' + clone.outerHTML;
+        var blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      };
     }
   }
 
-  // صداگذار سینمایی سبک با Web Audio API
-  let audioCtx = null, soundOn = false;
-  const soundBtn = document.getElementById('soundBtn');
-  soundBtn.onclick = () => {
-    soundOn = !soundOn;
-    if (soundOn && !audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-    soundBtn.textContent = soundOn ? '🔊 صدای ضربه: روشن' : '🔇 صدای ضربه: خاموش';
-    soundBtn.classList.toggle('on', soundOn);
+  // دکمه‌های تماس، واتساپ و اینستاگرام (فعال روی موبایل و کامپیوتر)
+  var callModal = document.getElementById('callModal');
+  document.getElementById('btnCallAction').onclick = function () {
+    var cleanTel = toEngDigits(CFG.phone).replace(/\s+/g, '');
+    callModal.classList.add('show');
+    if (/Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      window.location.href = 'tel:' + cleanTel;
+    }
+  };
+  document.getElementById('btnCloseModal').onclick = function () {
+    callModal.classList.remove('show');
+  };
+  document.getElementById('btnCopyPhone').onclick = function () {
+    var cleanTel = toEngDigits(CFG.phone);
+    try { navigator.clipboard.writeText(cleanTel); } catch (e) {}
+    this.textContent = '✅ کپی شد!';
+    var self = this;
+    setTimeout(function () { self.textContent = '📋 کپی شماره'; }, 2000);
+  };
+  document.getElementById('btnWaAction').onclick = function () {
+    var waNum = formatWaNumber(CFG.phone);
+    var msg = encodeURIComponent('سلام استاد وقت بخیر، کاتالوگ دیجیتال دستگاه THE GRID رو دیدم. لطفا شرایط سفارش همکاری رو بفرمایید.');
+    window.open('https://wa.me/' + waNum + '?text=' + msg, '_blank');
+  };
+  document.getElementById('btnIgAction').onclick = function () {
+    var ig = CFG.instagram.replace('@', '').trim();
+    window.open('https://instagram.com/' + ig, '_blank');
   };
 
-  function playHitSound(freq = 520) {
-    if (!soundOn || !audioCtx) return;
+  // ================= موتور گرافیکی حرفه‌ای و بدون خطای THE GRID =================
+  var cv = document.getElementById('gridCanvas');
+  var ctx = cv.getContext('2d');
+  var W = 720, H = 940;
+
+  // تابع رسم مستطیل گرد سازگار با تمام مرورگرهای قدیمی و جدید
+  function drawRoundRect(c, x, y, w, h, r) {
+    if (r > w / 2) r = w / 2;
+    if (r > h / 2) r = h / 2;
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, k) { return a + (b - a) * k; }
+
+  // ساخت هندسه سه‌بعدی ۹ پد نئونی (۳×۳)
+  var PADS = [];
+  var cx = 360, yTop = 590, yBot = 825, topW = 390, botW = 630;
+  for (var r = 0; r < 3; r++) {
+    var v = (r + 0.5) / 3;
+    var rowY = yTop + (yBot - yTop) * Math.pow(v, 0.96);
+    var rowW = topW + (botW - topW) * Math.pow(v, 0.96);
+    for (var col = 0; col < 3; col++) {
+      var u = (col + 0.5) / 3 - 0.5;
+      var rx = (rowW / 3) * 0.43;
+      PADS.push({ x: cx + u * rowW * 0.95, y: rowY, rx: rx, ry: rx * 0.48, glow: 0 });
+    }
+  }
+
+  // سیستم صوتی سینمایی
+  var audioCtx = null, soundEnabled = false;
+  var btnSound = document.getElementById('btnSound');
+  btnSound.onclick = function () {
+    soundEnabled = !soundEnabled;
     try {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      if (soundEnabled && !audioCtx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (e) {}
+    btnSound.textContent = soundEnabled ? '🔊 صدای ضربه: روشن' : '🔇 صدای ضربه: خاموش';
+    btnSound.classList.toggle('active-pill', soundEnabled);
+    if (soundEnabled) playBeep(580);
+  };
+
+  function playBeep(freq) {
+    if (!soundEnabled || !audioCtx) return;
+    try {
+      var osc = audioCtx.createOscillator();
+      var gain = audioCtx.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(110, audioCtx.currentTime + 0.11);
-      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+      osc.frequency.exponentialRampToValueAtTime(95, audioCtx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.13);
       osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(); osc.stop(audioCtx.currentTime + 0.12);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.13);
     } catch (e) {}
   }
 
-  // الگوهای حرکتی تکواندو و چابکی
-  const SINGLE_SEQ = [4, 1, 5, 2, 4, 0, 3, 7, 5, 8];
-  const TWO_PAIRS = [[6, 8], [3, 5], [6, 5], [3, 8], [0, 2], [4, 8], [3, 7], [1, 5]];
+  // کنترل پخش و توقف
+  var isPlaying = true;
+  var simTime = 0;
+  var lastFrameMs = performance.now();
+  var btnPlayPause = document.getElementById('btnPlayPause');
+  btnPlayPause.onclick = function () {
+    isPlaying = !isPlaying;
+    btnPlayPause.textContent = isPlaying ? '⏸ توقف تیزر' : '▶ ادامه پخش';
+    btnPlayPause.classList.toggle('active-pill', isPlaying);
+  };
 
-  let currentMode = 'auto'; // auto | single | two | flow | game
-  let activeTargets = [6, 8];
-  let lastStepKey = '';
-  let reactionMs = 184;
-  const ripples = [];
+  var SINGLE_SEQ = [4, 1, 5, 2, 4, 0, 3, 7, 5, 8];
+  var TWO_PAIRS = [[6, 8], [3, 5], [6, 5], [3, 8], [0, 2], [4, 8], [3, 7], [1, 5]];
 
-  // وضعیت مینی‌گیم تست زنده توسط مربی
-  let gameTarget = 4, gameSpawnTime = performance.now(), gameHits = 0, gameTotalMs = 0, lastTapMs = 0;
+  var mode = 'auto';
+  var activePads = [6, 8];
+  var prevKey = '';
+  var reactionMs = 172;
+  var ripples = [];
+  var sparks = [];
+  var popups = [];
 
-  // وضعیت فیزیک پاهای ورزشکار (IK)
-  const footL = { x: PADS[6].x, y: PADS[6].y, tx: PADS[6].x, ty: PADS[6].y };
-  const footR = { x: PADS[8].x, y: PADS[8].y, tx: PADS[8].x, ty: PADS[8].y };
+  // متغیرهای بازی تست زنده
+  var gameTarget = 4, gameStartMs = performance.now(), gameHits = 0, gameSumMs = 0, lastHitMs = 0;
 
-  document.querySelectorAll('.mode-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentMode = btn.dataset.mode;
-      if (currentMode === 'game') {
-        gameHits = 0; gameTotalMs = 0; lastTapMs = 0;
-        spawnNextGamePad();
-      }
-    });
-  });
+  // وضعیت فیزیک و پرش پاهای ورزشکار
+  var footL = { x: PADS[6].x, y: PADS[6].y, sx: PADS[6].x, sy: PADS[6].y, tx: PADS[6].x, ty: PADS[6].y, prog: 1 };
+  var footR = { x: PADS[8].x, y: PADS[8].y, sx: PADS[8].x, sy: PADS[8].y, tx: PADS[8].x, ty: PADS[8].y, prog: 1 };
 
-  function spawnNextGamePad() {
-    let next = Math.floor(Math.random() * 9);
-    if (next === gameTarget) next = (next + 1) % 9;
-    gameTarget = next;
-    activeTargets = [gameTarget];
-    gameSpawnTime = performance.now();
+  function setFootTarget(foot, tx, ty) {
+    if (Math.hypot(foot.tx - tx, foot.ty - ty) > 4) {
+      foot.sx = foot.x; foot.sy = foot.y;
+      foot.tx = tx; foot.ty = ty;
+      foot.prog = 0;
+    }
   }
 
-  cv.addEventListener('pointerdown', (e) => {
-    const rect = cv.getBoundingClientRect();
-    const px = (e.clientX - rect.left) * (W / rect.width);
-    const py = (e.clientY - rect.top) * (H / rect.height);
+  function spawnEffects(px, py, rx, ry, col) {
+    ripples.push({ x: px, y: py, rx: rx * 0.85, ry: ry * 0.85, a: 1, col: col });
+    for (var s = 0; s < 10; s++) {
+      var ang = Math.random() * Math.PI * 2;
+      var spd = 1.8 + Math.random() * 4.2;
+      sparks.push({ x: px, y: py - 4, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.5 - 2.5, a: 1, col: col });
+    }
+  }
 
-    // پیدا کردن پد لمس‌شده
-    for (let i = 0; i < 9; i++) {
-      const p = PADS[i];
-      const d = Math.hypot((px - p.x) / (p.rx * 1.25), (py - p.y) / (p.ry * 1.45));
-      if (d <= 1.0) {
-        if (currentMode !== 'game') {
-          document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === 'game'));
-          currentMode = 'game';
-          gameHits = 0; gameTotalMs = 0;
+  // دکمه‌های تغییر مد
+  var modeBtns = document.querySelectorAll('.m-btn');
+  for (var b = 0; b < modeBtns.length; b++) {
+    modeBtns[b].onclick = function () {
+      for (var k = 0; k < modeBtns.length; k++) modeBtns[k].classList.remove('active');
+      this.classList.add('active');
+      mode = this.getAttribute('data-mode');
+      isPlaying = true;
+      btnPlayPause.textContent = '⏸ توقف تیزر';
+      if (mode === 'game') {
+        gameHits = 0; gameSumMs = 0; lastHitMs = 0;
+        pickNewGamePad();
+      }
+    };
+  }
+
+  function pickNewGamePad() {
+    var nxt = Math.floor(Math.random() * 9);
+    if (nxt === gameTarget) nxt = (nxt + 1) % 9;
+    gameTarget = nxt;
+    activePads = [gameTarget];
+    gameStartMs = performance.now();
+  }
+
+  // لمس یا کلیک مستقیم روی پدهای کاتالوگ
+  cv.addEventListener('pointerdown', function (e) {
+    var rect = cv.getBoundingClientRect();
+    var mx = (e.clientX - rect.left) * (W / rect.width);
+    var my = (e.clientY - rect.top) * (H / rect.height);
+
+    for (var i = 0; i < 9; i++) {
+      var p = PADS[i];
+      var dist = Math.hypot((mx - p.x) / (p.rx * 1.28), (my - p.y) / (p.ry * 1.55));
+      if (dist <= 1.0) {
+        if (mode !== 'game') {
+          mode = 'game';
+          for (var k = 0; k < modeBtns.length; k++) {
+            modeBtns[k].classList.toggle('active', modeBtns[k].getAttribute('data-mode') === 'game');
+          }
+          gameHits = 0; gameSumMs = 0;
           gameTarget = i;
-          gameSpawnTime = performance.now() - 210;
+          gameStartMs = performance.now() - 195;
         }
         if (i === gameTarget) {
-          lastTapMs = Math.max(115, Math.min(999, Math.round(performance.now() - gameSpawnTime)));
+          lastHitMs = clamp(Math.round(performance.now() - gameStartMs), 110, 999);
           gameHits++;
-          gameTotalMs += lastTapMs;
-          reactionMs = lastTapMs;
-          ripples.push({ x: p.x, y: p.y, rx: p.rx, ry: p.ry, a: 1, color: '#00e5ff' });
-          playHitSound(680);
-          spawnNextGamePad();
+          gameSumMs += lastHitMs;
+          reactionMs = lastHitMs;
+          spawnEffects(p.x, p.y, p.rx, p.ry, '#00e5ff');
+          popups.push({ x: p.x, y: p.y - 24, text: 'عالی! ' + lastHitMs + 'ms', a: 1, col: '#00e5ff' });
+          playBeep(700);
+          pickNewGamePad();
         } else {
-          ripples.push({ x: p.x, y: p.y, rx: p.rx * 0.7, ry: p.ry * 0.7, a: 0.7, color: '#ff3355' });
-          playHitSound(200);
+          spawnEffects(p.x, p.y, p.rx * 0.6, p.ry * 0.6, '#ff2244');
+          popups.push({ x: p.x, y: p.y - 20, text: 'خطا!', a: 1, col: '#ff4466' });
+          playBeep(190);
         }
-        break;
+        return;
       }
     }
   });
 
-  // حل معادله مفصل زانو (2-Bone IK) برای حرکت طبیعی پاها
-  function solveKnee(hx, hy, fx, fy, L1, L2, bendOut) {
-    const dx = fx - hx, dy = fy - hy;
-    const dist = clamp(Math.hypot(dx, dy), Math.abs(L1 - L2) + 4, L1 + L2 - 4);
-    const baseAng = Math.atan2(dy, dx);
-    const cosA = clamp((L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist), -1, 1);
-    const ang = baseAng + bendOut * Math.acos(cosA);
+  // حل مفصل زانو (IK) برای حرکت واقعی پاهای تکواندوکار
+  function solveIK(hx, hy, fx, fy, L1, L2, dir) {
+    var dx = fx - hx, dy = fy - hy;
+    var d = clamp(Math.hypot(dx, dy), Math.abs(L1 - L2) + 4, L1 + L2 - 4);
+    var base = Math.atan2(dy, dx);
+    var cosA = clamp((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d), -1, 1);
+    var ang = base + dir * Math.acos(cosA);
     return { x: hx + Math.cos(ang) * L1, y: hy + Math.sin(ang) * L1 };
   }
 
-  function drawLimb(c, x1, y1, x2, y2, w1, w2, col) {
-    const ang = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
-    c.fillStyle = col;
+  function drawCapsule(c, x1, y1, x2, y2, w1, w2, fillCol, rimCol) {
+    var ang = Math.atan2(y2 - y1, x2 - x1) + Math.PI / 2;
+    c.fillStyle = fillCol;
     c.beginPath();
     c.moveTo(x1 + Math.cos(ang) * w1, y1 + Math.sin(ang) * w1);
     c.lineTo(x2 + Math.cos(ang) * w2, y2 + Math.sin(ang) * w2);
@@ -434,312 +625,385 @@ document.getElementById('btnIg').href = `https://instagram.com/${CONFIG.instagra
     c.lineTo(x1 - Math.cos(ang) * w1, y1 - Math.sin(ang) * w1);
     c.closePath();
     c.fill();
+    if (rimCol) {
+      c.strokeStyle = rimCol;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.moveTo(x1 + Math.cos(ang) * w1, y1 + Math.sin(ang) * w1);
+      c.lineTo(x2 + Math.cos(ang) * w2, y2 + Math.sin(ang) * w2);
+      c.stroke();
+    }
   }
 
-  function drawAthlete(c, t, showBand) {
-    const midX = (footL.x + footR.x) * 0.5;
-    const midY = (footL.y + footR.y) * 0.5;
-    const stepJump = Math.hypot(footL.tx - footL.x, footL.ty - footL.y) + Math.hypot(footR.tx - footR.x, footR.ty - footR.y);
-    const bounce = Math.sin(t * 7) * 5 - Math.min(22, stepJump * 0.16);
+  function drawFighter(c, t, withBand) {
+    var jumpL = Math.sin(footL.prog * Math.PI) * 34;
+    var jumpR = Math.sin(footR.prog * Math.PI) * 34;
+    var fLx = footL.x, fLy = footL.y - jumpL;
+    var fRx = footR.x, fRy = footR.y - jumpR;
 
-    const hipX = lerp(360, midX, 0.72);
-    const hipY = midY - 215 + bounce;
+    var midX = (fLx + fRx) * 0.5;
+    var midY = (footL.y + footR.y) * 0.5;
+    var bob = Math.sin(t * 7.5) * 4 - Math.max(jumpL, jumpR) * 0.35;
 
-    // کش مقاومتی آبی کمر (Resistance Band)
-    if (showBand) {
+    var hipX = lerp(360, midX, 0.75);
+    var hipY = midY - 222 + bob;
+
+    // کش مقاومتی آبی کمر
+    if (withBand) {
       c.save();
-      c.strokeStyle = 'rgba(0, 229, 255, 0.85)';
+      c.strokeStyle = 'rgba(0, 229, 255, 0.9)';
       c.lineWidth = 6;
-      c.shadowColor = '#00e5ff'; c.shadowBlur = 16;
       c.beginPath();
-      c.moveTo(40, hipY + 35);
-      c.quadraticCurveTo((40 + hipX) / 2, hipY + 28 + Math.sin(t * 14) * 5, hipX - 18, hipY + 4);
+      c.moveTo(0, hipY + 48);
+      c.quadraticCurveTo(hipX * 0.45, hipY + 34 + Math.sin(t * 18) * 6, hipX - 24, hipY + 2);
+      c.stroke();
+      c.strokeStyle = 'rgba(190, 250, 255, 0.8)';
+      c.lineWidth = 2;
       c.stroke();
       c.restore();
     }
 
-    // سایه روی زمین
-    c.fillStyle = 'rgba(0,0,0,0.55)';
-    c.beginPath(); c.ellipse(midX, midY + 8, 95, 24, 0, 0, Math.PI * 2); c.fill();
+    // سایه نرم ورزشکار روی تشک
+    var shGrad = c.createRadialGradient(midX, midY + 8, 8, midX, midY + 8, 110);
+    shGrad.addColorStop(0, 'rgba(0,0,0,0.65)');
+    shGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    c.fillStyle = shGrad;
+    c.beginPath(); c.ellipse(midX, midY + 8, 110, 28, 0, 0, Math.PI * 2); c.fill();
 
-    const hipL = { x: hipX - 22, y: hipY };
-    const hipR = { x: hipX + 22, y: hipY };
-    const kneeL = solveKnee(hipL.x, hipL.y, footL.x, footL.y - 10, 118, 118, -1);
-    const kneeR = solveKnee(hipR.x, hipR.y, footR.x, footR.y - 10, 118, 118, 1);
+    // پاها با فیزیک مفصل زانو و نور حاشیه‌ای نئون
+    var kneeL = solveIK(hipX - 23, hipY, fLx, fLy - 10, 122, 120, -1);
+    var kneeR = solveIK(hipX + 23, hipY, fRx, fRy - 10, 122, 120, 1);
 
-    // پاها (لباس ورزشی تیره با نور حاشیه‌ای نئون)
-    drawLimb(c, hipL.x, hipL.y, kneeL.x, kneeL.y, 20, 14, '#171824');
-    drawLimb(c, kneeL.x, kneeL.y, footL.x, footL.y - 8, 14, 9, '#1e2030');
-    drawLimb(c, hipR.x, hipR.y, kneeR.x, kneeR.y, 20, 14, '#171824');
-    drawLimb(c, kneeR.x, kneeR.y, footR.x, footR.y - 8, 14, 9, '#1e2030');
+    drawCapsule(c, hipX - 23, hipY, kneeL.x, kneeL.y, 21, 15, '#171926', 'rgba(255,45,155,0.65)');
+    drawCapsule(c, kneeL.x, kneeL.y, fLx, fLy - 8, 15, 10, '#1e2133', 'rgba(255,45,155,0.8)');
+    drawCapsule(c, hipX + 23, hipY, kneeR.x, kneeR.y, 21, 15, '#171926', 'rgba(0,229,255,0.65)');
+    drawCapsule(c, kneeR.x, kneeR.y, fRx, fRy - 8, 15, 10, '#1e2133', 'rgba(0,229,255,0.8)');
 
-    // کفش‌های تکواندو (سفید با خط نئونی)
-    [footL, footR].forEach(f => {
-      c.fillStyle = '#f5f7ff';
-      c.beginPath(); c.ellipse(f.x, f.y - 5, 22, 10, 0, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = '#ff1e8e'; c.lineWidth = 2.5; c.stroke();
-    });
+    // کفش‌های تخصصی تکواندو
+    var feetArr = [{ x: fLx, y: fLy }, { x: fRx, y: fRy }];
+    for (var fi = 0; fi < 2; fi++) {
+      var fp = feetArr[fi];
+      c.fillStyle = '#f8faff';
+      c.beginPath(); c.ellipse(fp.x, fp.y - 5, 23, 10.5, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = fi === 0 ? '#ff1e8e' : '#00e5ff';
+      c.lineWidth = 2.8;
+      c.stroke();
+    }
 
-    // بالاتنه و گارد رزمی تکواندو
-    const shX = hipX + (midX - 360) * 0.08;
-    const shY = hipY - 122;
+    // بالاتنه لباس رزمی و گارد کیوروگی
+    var shX = hipX + (midX - 360) * 0.09;
+    var shY = hipY - 126;
 
-    c.fillStyle = '#1b1d2b';
+    c.fillStyle = '#1b1e2e';
     c.beginPath();
-    c.moveTo(shX - 44, shY);
-    c.lineTo(shX + 44, shY);
-    c.lineTo(hipX + 28, hipY + 8);
-    c.lineTo(hipX - 28, hipY + 8);
+    c.moveTo(shX - 46, shY);
+    c.lineTo(shX + 46, shY);
+    c.lineTo(hipX + 29, hipY + 8);
+    c.lineTo(hipX - 29, hipY + 8);
     c.closePath();
     c.fill();
 
-    // یقه V شکل و کمربند مشکی تکواندو
+    // یقه مشکی-نئون تکواندو
     c.strokeStyle = '#ff1e8e'; c.lineWidth = 3.5;
-    c.beginPath(); c.moveTo(shX - 18, shY + 2); c.lineTo(shX, shY + 34); c.lineTo(shX + 18, shY + 2); c.stroke();
+    c.beginPath(); c.moveTo(shX - 19, shY + 2); c.lineTo(shX, shY + 36); c.lineTo(shX + 19, shY + 2); c.stroke();
 
-    c.fillStyle = '#09090d';
-    c.fillRect(hipX - 30, hipY - 6, 60, 11);
+    // کمربند مشکی استاد/قهرمان با دنباله متحرک
+    c.fillStyle = '#07070b';
+    c.fillRect(hipX - 31, hipY - 6, 62, 12);
     c.strokeStyle = '#ffb800'; c.lineWidth = 1.5;
-    c.strokeRect(hipX - 30, hipY - 6, 60, 11);
+    c.strokeRect(hipX - 31, hipY - 6, 62, 12);
+    c.strokeStyle = '#09090f'; c.lineWidth = 7;
+    c.beginPath();
+    c.moveTo(hipX, hipY);
+    c.quadraticCurveTo(hipX - 18, hipY + 22, hipX - 26 + Math.sin(t * 10) * 6, hipY + 42);
+    c.moveTo(hipX, hipY);
+    c.quadraticCurveTo(hipX + 18, hipY + 22, hipX + 24 - Math.sin(t * 10) * 6, hipY + 40);
+    c.stroke();
 
-    // دست‌ها در حالت گارد کیوروگی
-    const guardBob = Math.sin(t * 8) * 6;
-    drawLimb(c, shX - 40, shY + 8, shX - 64, shY + 62, 13, 10, '#1e2030');
-    drawLimb(c, shX - 64, shY + 62, shX - 28, shY + 42 + guardBob, 10, 9, '#25283c');
-    drawLimb(c, shX + 40, shY + 8, shX + 62, shY + 58, 13, 10, '#1e2030');
-    drawLimb(c, shX + 62, shY + 58, shX + 26, shY + 36 - guardBob, 10, 9, '#25283c');
+    // دست‌ها در گارد مبارزه
+    var gWave = Math.sin(t * 8.5) * 6;
+    drawCapsule(c, shX - 42, shY + 8, shX - 66, shY + 62, 13, 10, '#1e2235', 'rgba(255,45,155,0.5)');
+    drawCapsule(c, shX - 66, shY + 62, shX - 28, shY + 40 + gWave, 10, 9, '#262a40', null);
+    drawCapsule(c, shX + 42, shY + 8, shX + 64, shY + 58, 13, 10, '#1e2235', 'rgba(0,229,255,0.5)');
+    drawCapsule(c, shX + 64, shY + 58, shX + 26, shY + 34 - gWave, 10, 9, '#262a40', null);
 
-    // دستکش‌های فرم مبارزه
+    // دستکش‌های فرم کیوروگی
     c.fillStyle = '#ff1e8e';
-    c.beginPath(); c.arc(shX - 26, shY + 40 + guardBob, 11, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(shX - 26, shY + 38 + gWave, 11.5, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#00e5ff';
-    c.beginPath(); c.arc(shX + 24, shY + 34 - guardBob, 11, 0, Math.PI * 2); c.fill();
+    c.beginPath(); c.arc(shX + 24, shY + 32 - gWave, 11.5, 0, Math.PI * 2); c.fill();
 
-    // سر و نور حاشیه‌ای (Rim Light)
-    c.fillStyle = '#24273a';
-    c.beginPath(); c.arc(shX, shY - 34, 25, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = 'rgba(255, 70, 200, 0.75)'; c.lineWidth = 2.5;
-    c.beginPath(); c.arc(shX, shY - 34, 25, -Math.PI * 0.85, Math.PI * 0.25); c.stroke();
+    // سر و کلاه/نور حاشیه‌ای
+    c.fillStyle = '#23273b';
+    c.beginPath(); c.arc(shX, shY - 35, 26, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = 'rgba(255, 60, 190, 0.85)'; c.lineWidth = 2.5;
+    c.beginPath(); c.arc(shX, shY - 35, 26, -Math.PI * 0.9, Math.PI * 0.2); c.stroke();
   }
 
-  let startT = performance.now();
+  var tlFill = document.getElementById('tlFill');
+  var TEASER_LEN = 24;
 
-  function render(now) {
-    const t = (now - startT) / 1000;
+  function renderLoop(now) {
+    var dt = Math.min(0.05, (now - lastFrameMs) / 1000);
+    lastFrameMs = now;
+    if (isPlaying) simTime += dt;
 
-    // انتخاب خودکار سناریو یا حالت دستی
-    let subMode = currentMode;
-    let bannerTitle = '';
-    let bannerSub = '';
+    var subMode = mode;
+    var titleTxt = '';
+    var subTxt = '';
 
-    if (currentMode === 'auto') {
-      const cycle = t % 18;
-      if (cycle < 6) {
+    if (mode === 'auto') {
+      var cyc = simTime % TEASER_LEN;
+      tlFill.style.width = ((cyc / TEASER_LEN) * 100).toFixed(1) + '%';
+      if (cyc < 4) {
+        subMode = 'hook';
+        titleTxt = 'سامانه هوشمند THE GRID';
+        subTxt = 'نسل جدید تمرین سرعت واکنش، چابکی و رقص‌پای تکواندو';
+      } else if (cyc < 10.5) {
         subMode = 'single';
-        bannerTitle = '۱. حالت تک‌پا — سرعت واکنش عصب و عضله';
-        bannerSub = 'روشن شدن تصادفی پدها برای ضربه و برگشت سریع به گارد';
-      } else if (cycle < 12) {
+        titleTxt = '۱. حالت تک‌پا — سرعت واکنش عصب و عضله';
+        subTxt = 'فرمان نوری تصادفی برای ضربه سریع و برگشت به گارد';
+      } else if (cyc < 17.5) {
         subMode = 'two';
-        bannerTitle = '۲. حالت دوپا — رقص‌پای کیوروگی و سوییچ گارد';
-        bannerSub = 'روشن شدن هم‌زمان ۲ پد نئونی برای جابه‌جایی و زاویه‌گیری';
+        titleTxt = '۲. حالت دوپا (۲ نئون) — رقص‌پا و سوییچ گارد';
+        subTxt = 'روشن شدن هم‌زمان ۲ پد برای تمرین استنس و زاویه‌گیری کیوروگی';
       } else {
         subMode = 'flow';
-        bannerTitle = '۳. ریتم انفجاری + کش مقاومتی';
-        bannerSub = 'استقامت بی‌هوازی و چابکی حداکثری ویژه قهرمانان';
+        titleTxt = '۳. ریتم انفجاری + کش مقاومتی کمر';
+        subTxt = 'حداکثر توان بی‌هوازی و چابکی پاها ویژه قهرمانان';
       }
-    } else if (currentMode === 'single') {
-      bannerTitle = 'حالت تک‌پا (Single-Leg Reaction)';
-      bannerSub = 'تمرکز روی سرعت عکس‌العمل پا و دقت ضربه';
-    } else if (currentMode === 'two') {
-      bannerTitle = 'حالت دوپا (Two-Leg Stance)';
-      bannerSub = '۲ پد هم‌زمان روشن می‌شوند — ایده‌آل برای گارد تکواندو';
-    } else if (currentMode === 'flow') {
-      bannerTitle = 'سرعت انفجاری با کش کمر (Flow Speed)';
-      bannerSub = 'تغییر ریتم ۰.۷۵ ثانیه‌ای برای توان انفجاری پاها';
-    } else if (currentMode === 'game') {
-      const avg = gameHits ? Math.round(gameTotalMs / gameHits) : 0;
-      bannerTitle = '🎮 نوبت شماست استاد! روی پد روشن ضربه بزنید';
-      bannerSub = gameHits > 0
-        ? `تعداد ضربه: ${gameHits}  |  آخرین واکنش: ${lastTapMs} ms  |  میانگین: ${avg} ms`
-        : 'همین الان با انگشت روی دایره نئونی روشن کلیک یا لمس کنید!';
+    } else {
+      tlFill.style.width = '100%';
+      if (mode === 'single') {
+        titleTxt = 'حالت تک‌پا (Single-Leg Reaction)';
+        subTxt = 'افزایش سرعت عکس‌العمل دیداری و دقت استپ';
+      } else if (mode === 'two') {
+        titleTxt = 'حالت دوپا (Two-Leg Stance)';
+        subTxt = '۲ پد نئونی هم‌زمان — ایده‌آل برای سوییچ گارد مبارزه';
+      } else if (mode === 'flow') {
+        titleTxt = 'سرعت انفجاری با کش کمر (Flow Speed)';
+        subTxt = 'تغییر سریع پدها در هر ۰.۷۲ ثانیه برای چابکی حداکثری';
+      } else if (mode === 'game') {
+        var avg = gameHits > 0 ? Math.round(gameSumMs / gameHits) : 0;
+        titleTxt = '🎮 تست زنده! روی پد نئونی روشن ضربه بزنید';
+        subTxt = gameHits > 0
+          ? ('ضربات شما: ' + gameHits + '  |  واکنش آخر: ' + lastHitMs + 'ms  |  میانگین: ' + avg + 'ms')
+          : 'با انگشت یا ماوس روی دایره روشن پایین صفحه بزنید!';
+      }
     }
 
-    // محاسبه پدهای هدف در فریم جاری
-    if (subMode === 'single') {
-      const idx = Math.floor(t / 1.15) % SINGLE_SEQ.length;
-      activeTargets = [SINGLE_SEQ[idx]];
+    // انتخاب پدهای روشن بر اساس زمان
+    if (subMode === 'hook') {
+      var hc = simTime % 4;
+      activePads = hc < 1.2 ? [4] : [6, 8];
+    } else if (subMode === 'single') {
+      activePads = [SINGLE_SEQ[Math.floor(simTime / 1.1) % SINGLE_SEQ.length]];
     } else if (subMode === 'two') {
-      const idx = Math.floor(t / 1.35) % TWO_PAIRS.length;
-      activeTargets = TWO_PAIRS[idx];
+      activePads = TWO_PAIRS[Math.floor(simTime / 1.3) % TWO_PAIRS.length];
     } else if (subMode === 'flow') {
-      const idx = Math.floor(t / 0.75) % TWO_PAIRS.length;
-      activeTargets = TWO_PAIRS[idx];
+      activePads = TWO_PAIRS[Math.floor(simTime / 0.72) % TWO_PAIRS.length];
     }
 
-    // بررسی تغییر پد برای ایجاد موج ضربه و صدا
-    const stepKey = subMode + ':' + activeTargets.join(',');
-    if (stepKey !== lastStepKey && subMode !== 'game') {
-      lastStepKey = stepKey;
-      reactionMs = 155 + Math.floor(Math.random() * 55);
-      activeTargets.forEach((pIdx, k) => {
-        const p = PADS[pIdx];
-        ripples.push({ x: p.x, y: p.y, rx: p.rx, ry: p.ry, a: 0.95, color: k === 0 ? '#ff1e8e' : '#00e5ff' });
-      });
-      playHitSound(subMode === 'flow' ? 620 : 480);
-    }
+    // ثبت لحظه تغییر پد و ایجاد موج نوری
+    var keyNow = subMode + ':' + activePads.join(',');
+    if (keyNow !== prevKey && subMode !== 'game') {
+      prevKey = keyNow;
+      reactionMs = 148 + Math.floor(Math.random() * 52);
 
-    // هدایت پاهای ورزشکار به سمت پدهای روشن
-    if (subMode !== 'game') {
-      if (activeTargets.length === 1) {
-        const tPad = PADS[activeTargets[0]];
-        if (tPad.x < 360) {
-          footL.tx = tPad.x; footL.ty = tPad.y;
-          footR.tx = PADS[8].x; footR.ty = PADS[8].y;
+      if (activePads.length === 1) {
+        var tp = PADS[activePads[0]];
+        if (tp.x < 360) {
+          setFootTarget(footL, tp.x, tp.y);
+          setFootTarget(footR, PADS[8].x, PADS[8].y);
         } else {
-          footR.tx = tPad.x; footR.ty = tPad.y;
-          footL.tx = PADS[6].x; footL.ty = PADS[6].y;
+          setFootTarget(footR, tp.x, tp.y);
+          setFootTarget(footL, PADS[6].x, PADS[6].y);
         }
-      } else if (activeTargets.length >= 2) {
-        const pA = PADS[activeTargets[0]], pB = PADS[activeTargets[1]];
-        const leftP = pA.x <= pB.x ? pA : pB;
-        const rightP = pA.x <= pB.x ? pB : pA;
-        footL.tx = leftP.x; footL.ty = leftP.y;
-        footR.tx = rightP.x; footR.ty = rightP.y;
-      }
-      const spd = subMode === 'flow' ? 0.24 : 0.17;
-      footL.x = lerp(footL.x, footL.tx, spd); footL.y = lerp(footL.y, footL.ty, spd);
-      footR.x = lerp(footR.x, footR.tx, spd); footR.y = lerp(footR.y, footR.ty, spd);
-    }
-
-    // ۱. رسم پس‌زمینه استودیویی تیره روی بافر صحنه
-    sc.clearRect(0, 0, W, H);
-    const bgGrad = sc.createRadialGradient(360, 240, 30, 360, 520, 650);
-    bgGrad.addColorStop(0, '#1a091e');
-    bgGrad.addColorStop(0.55, '#07070c');
-    bgGrad.addColorStop(1, '#020204');
-    sc.fillStyle = bgGrad;
-    sc.fillRect(0, 0, W, H);
-
-    // خطوط پرسپکتیو کف سالن
-    sc.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-    sc.lineWidth = 1;
-    for (let i = -4; i <= 4; i++) {
-      sc.beginPath();
-      sc.moveTo(360 + i * 55, 520);
-      sc.lineTo(360 + i * 115, 900);
-      sc.stroke();
-    }
-
-    // تشک ۳×۳ شیاپ‌چانگ مدرن
-    sc.fillStyle = 'rgba(14, 15, 24, 0.88)';
-    sc.strokeStyle = 'rgba(255, 30, 142, 0.28)';
-    sc.lineWidth = 2;
-    sc.beginPath();
-    sc.moveTo(360 - 235, 535); sc.lineTo(360 + 235, 535);
-    sc.lineTo(360 + 345, 865); sc.lineTo(360 - 345, 865);
-    sc.closePath();
-    sc.fill(); sc.stroke();
-
-    // ۲. رسم ۹ پد هوشمند
-    for (let i = 0; i < 9; i++) {
-      const p = PADS[i];
-      const isLit = activeTargets.includes(i);
-      p.glow = lerp(p.glow, isLit ? 1 : 0, 0.22);
-
-      const isSecond = activeTargets.indexOf(i) === 1;
-      const neonR = isSecond ? 0 : 255;
-      const neonG = isSecond ? 229 : 30;
-      const neonB = isSecond ? 255 : 142;
-
-      // هاله نوری پد روشن
-      if (p.glow > 0.03) {
-        const g = sc.createRadialGradient(p.x, p.y, 4, p.x, p.y, p.rx * 1.65);
-        g.addColorStop(0, `rgba(${neonR}, ${neonG}, ${neonB}, ${0.75 * p.glow})`);
-        g.addColorStop(0.55, `rgba(${neonR}, ${neonG}, ${neonB}, ${0.24 * p.glow})`);
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        sc.fillStyle = g;
-        sc.beginPath(); sc.ellipse(p.x, p.y, p.rx * 1.65, p.ry * 1.65, 0, 0, Math.PI * 2); sc.fill();
+      } else if (activePads.length >= 2) {
+        var p1 = PADS[activePads[0]], p2 = PADS[activePads[1]];
+        var lp = p1.x <= p2.x ? p1 : p2;
+        var rp = p1.x <= p2.x ? p2 : p1;
+        setFootTarget(footL, lp.x, lp.y);
+        setFootTarget(footR, rp.x, rp.y);
       }
 
-      // بدنه پد
-      sc.fillStyle = p.glow > 0.2
-        ? `rgba(${neonR}, ${neonG}, ${neonB}, ${0.28 + p.glow * 0.45})`
-        : 'rgba(24, 26, 38, 0.92)';
-      sc.beginPath(); sc.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2); sc.fill();
+      for (var a = 0; a < activePads.length; a++) {
+        var ap = PADS[activePads[a]];
+        spawnEffects(ap.x, ap.y, ap.rx, ap.ry, a === 0 ? '#ff1e8e' : '#00e5ff');
+      }
+      playBeep(subMode === 'flow' ? 630 : 490);
+    }
 
-      // حلقه نئونی دور پد
-      sc.lineWidth = 2.5 + p.glow * 4;
-      sc.strokeStyle = p.glow > 0.1
-        ? `rgba(255, 255, 255, ${0.45 + p.glow * 0.55})`
-        : 'rgba(255, 255, 255, 0.13)';
-      sc.stroke();
+    // حرکت نرم و پرشی پاها روی پدها
+    var stepSpeed = subMode === 'flow' ? 4.4 : 3.2;
+    if (footL.prog < 1) {
+      footL.prog = Math.min(1, footL.prog + dt * stepSpeed);
+      footL.x = lerp(footL.sx, footL.tx, footL.prog);
+      footL.y = lerp(footL.sy, footL.ty, footL.prog);
+    }
+    if (footR.prog < 1) {
+      footR.prog = Math.min(1, footR.prog + dt * stepSpeed);
+      footR.x = lerp(footR.sx, footR.tx, footR.prog);
+      footR.y = lerp(footR.sy, footR.ty, footR.prog);
+    }
+
+    // ۱. رسم پس‌زمینه استودیویی سایبر-دوجانگ
+    ctx.clearRect(0, 0, W, H);
+    var bg = ctx.createRadialGradient(360, 210, 20, 360, 520, 680);
+    bg.addColorStop(0, '#220929');
+    bg.addColorStop(0.5, '#080810');
+    bg.addColorStop(1, '#020205');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // پرتو نور استودیویی از بالا
+    var beam = ctx.createLinearGradient(360, 0, 360, 620);
+    beam.addColorStop(0, 'rgba(255, 30, 142, 0.12)');
+    beam.addColorStop(1, 'rgba(0, 229, 255, 0)');
+    ctx.fillStyle = beam;
+    ctx.beginPath();
+    ctx.moveTo(220, 0); ctx.lineTo(500, 0); ctx.lineTo(680, 620); ctx.lineTo(40, 620);
+    ctx.closePath(); ctx.fill();
+
+    // تشک پرسپکتیو ۳×۳ روی زمین
+    ctx.fillStyle = 'rgba(13, 14, 22, 0.94)';
+    ctx.strokeStyle = 'rgba(255, 30, 142, 0.38)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(125, 535); ctx.lineTo(595, 535);
+    ctx.lineTo(705, 890); ctx.lineTo(15, 890);
+    ctx.closePath();
+    ctx.fill(); ctx.stroke();
+
+    // خطوط شبکه شیاپ‌چانگ
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1;
+    for (var g = -2; g <= 2; g++) {
+      ctx.beginPath();
+      ctx.moveTo(360 + g * 95, 535);
+      ctx.lineTo(360 + g * 150, 890);
+      ctx.stroke();
+    }
+
+    // ۲. رسم ۹ پد نئونی سه‌بعدی
+    for (var i = 0; i < 9; i++) {
+      var p = PADS[i];
+      var isLit = activePads.indexOf(i) !== -1;
+      p.glow = lerp(p.glow, isLit ? 1 : 0, 0.25);
+
+      var isCyan = activePads.indexOf(i) === 1 || (subMode === 'game' && gameHits % 2 === 1);
+      var nr = isCyan ? 0 : 255;
+      var ng = isCyan ? 229 : 30;
+      var nb = isCyan ? 255 : 142;
+
+      // بازتاب نور نئون روی زمین (Bloom بدون افت سرعت)
+      if (p.glow > 0.02) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        var halo = ctx.createRadialGradient(p.x, p.y, 4, p.x, p.y, p.rx * 1.9);
+        halo.addColorStop(0, 'rgba(' + nr + ',' + ng + ',' + nb + ',' + (0.72 * p.glow) + ')');
+        halo.addColorStop(0.5, 'rgba(' + nr + ',' + ng + ',' + nb + ',' + (0.22 * p.glow) + ')');
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx * 1.9, p.ry * 1.9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // ضخامت سه‌بعدی شاسی پد
+      ctx.fillStyle = '#090a10';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 7, p.rx * 1.03, p.ry * 1.05, 0, 0, Math.PI * 2); ctx.fill();
+
+      // سطح رویی پد
+      ctx.fillStyle = p.glow > 0.15
+        ? 'rgba(' + nr + ',' + ng + ',' + nb + ',' + (0.32 + p.glow * 0.48) + ')'
+        : 'rgba(26, 28, 42, 0.95)';
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx, p.ry, 0, 0, Math.PI * 2); ctx.fill();
+
+      // رینگ LED دور پد
+      ctx.lineWidth = 2.5 + p.glow * 4.5;
+      ctx.strokeStyle = p.glow > 0.1
+        ? 'rgba(255, 255, 255, ' + (0.5 + p.glow * 0.5) + ')'
+        : 'rgba(255, 255, 255, 0.14)';
+      ctx.stroke();
 
       // شماره پد
-      sc.fillStyle = p.glow > 0.4 ? '#fff' : 'rgba(255,255,255,0.25)';
-      sc.font = 'bold 16px Vazirmatn, sans-serif';
-      sc.textAlign = 'center';
-      sc.fillText(i + 1, p.x, p.y + 6);
+      ctx.fillStyle = p.glow > 0.35 ? '#ffffff' : 'rgba(255,255,255,0.28)';
+      ctx.font = 'bold 17px Tahoma, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), p.x, p.y + 6);
     }
 
-    // موج ضربه (Ripples)
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      const rp = ripples[i];
-      rp.rx += 3.2; rp.ry += 1.6; rp.a -= 0.035;
-      if (rp.a <= 0) { ripples.splice(i, 1); continue; }
-      sc.save();
-      sc.globalAlpha = rp.a;
-      sc.strokeStyle = rp.color; sc.lineWidth = 3;
-      sc.beginPath(); sc.ellipse(rp.x, rp.y, rp.rx, rp.ry, 0, 0, Math.PI * 2); sc.stroke();
-      sc.restore();
+    // ۳. موج ضربه و ذرات جرقه
+    for (var ri = ripples.length - 1; ri >= 0; ri--) {
+      var rp = ripples[ri];
+      rp.rx += 3.4; rp.ry += 1.7; rp.a -= 0.035;
+      if (rp.a <= 0) { ripples.splice(ri, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = rp.a;
+      ctx.strokeStyle = rp.col; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(rp.x, rp.y, rp.rx, rp.ry, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
     }
 
-    // ۳. رسم ورزشکار تکواندو (در حالت مینی‌گیم مخفی می‌شود تا کل پدها برای لمس آزاد باشند)
+    for (var si = sparks.length - 1; si >= 0; si--) {
+      var sp = sparks[si];
+      sp.x += sp.vx; sp.y += sp.vy; sp.vy += 0.12; sp.a -= 0.032;
+      if (sp.a <= 0) { sparks.splice(si, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = sp.a;
+      ctx.fillStyle = sp.col;
+      ctx.beginPath(); ctx.arc(sp.x, sp.y, 2.8, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // ۴. رسم تکواندوکار (در حالت بازی مخفی می‌شود تا دید کامل روی پدها باشد)
     if (subMode !== 'game') {
-      drawAthlete(sc, t, subMode === 'flow');
+      drawFighter(ctx, simTime, subMode === 'flow');
     }
 
-    // ۴. اعمال افکت نوری Bloom سینمایی
-    blc.clearRect(0, 0, bloomCv.width, bloomCv.height);
-    blc.filter = 'blur(8px)';
-    blc.drawImage(sceneCv, 0, 0, bloomCv.width, bloomCv.height);
+    // متن‌های امتیاز شناور در حالت تست زنده
+    for (var pi = popups.length - 1; pi >= 0; pi--) {
+      var pp = popups[pi];
+      pp.y -= 1.4; pp.a -= 0.025;
+      if (pp.a <= 0) { popups.splice(pi, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = pp.a;
+      ctx.fillStyle = pp.col;
+      ctx.font = 'bold 20px Tahoma, Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText(pp.text, pp.x, pp.y);
+      ctx.restore();
+    }
 
-    ctx.clearRect(0, 0, W, H);
-    ctx.drawImage(sceneCv, 0, 0);
-    ctx.save();
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.globalAlpha = 0.42;
-    ctx.drawImage(bloomCv, 0, 0, W, H);
-    ctx.restore();
-
-    // ۵. نمایشگر دیجیتال بالای تصویر (HUD)
-    ctx.fillStyle = 'rgba(10, 10, 18, 0.76)';
-    ctx.strokeStyle = 'rgba(255,255,255,0.14)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.roundRect(450, 16, 252, 42, 21); ctx.fill(); ctx.stroke();
-
-    ctx.fillStyle = '#00e5ff';
-    ctx.font = 'bold 15px Vazirmatn, Tahoma, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`⚡ واکنش: ${reactionMs} ms | پد فعال: ${activeTargets.length}`, 576, 43);
-
-    // بنر توضیحات زنده روی صحنه
-    ctx.fillStyle = 'rgba(8, 8, 15, 0.82)';
-    ctx.strokeStyle = 'rgba(255, 30, 142, 0.4)';
-    ctx.beginPath(); ctx.roundRect(28, 78, 664, 86, 16); ctx.fill(); ctx.stroke();
+    // ۵. پنل دیجیتال HUD و عناوین تیزر
+    ctx.fillStyle = 'rgba(8, 8, 16, 0.84)';
+    ctx.strokeStyle = 'rgba(255, 30, 142, 0.45)';
+    ctx.lineWidth = 1.5;
+    drawRoundRect(ctx, 26, 62, 668, 92, 16);
+    ctx.fill(); ctx.stroke();
 
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 21px Vazirmatn, Tahoma, sans-serif';
+    ctx.font = 'bold 20px Tahoma, Arial';
     ctx.textAlign = 'center';
-    ctx.fillText(bannerTitle, 360, 115);
+    ctx.fillText(titleTxt, 360, 99);
 
     ctx.fillStyle = '#ff9ed2';
-    ctx.font = '15.5px Vazirmatn, Tahoma, sans-serif';
-    ctx.fillText(bannerSub, 360, 147);
+    ctx.font = '15px Tahoma, Arial';
+    ctx.fillText(subTxt, 360, 132);
 
-    requestAnimationFrame(render);
+    // نشانگر سرعت واکنش لحظه‌ای
+    ctx.fillStyle = 'rgba(0, 229, 255, 0.14)';
+    ctx.strokeStyle = 'rgba(0, 229, 255, 0.5)';
+    drawRoundRect(ctx, 245, 166, 230, 34, 17);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#00e5ff';
+    ctx.font = 'bold 14px Tahoma, Arial';
+    ctx.fillText('⚡ زمان واکنش: ' + reactionMs + ' ms', 360, 188);
+
+    requestAnimationFrame(renderLoop);
   }
 
-  requestAnimationFrame(render);
+  requestAnimationFrame(renderLoop);
 })();
 </script>
 </body>
