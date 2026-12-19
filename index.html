@@ -197,7 +197,7 @@
 
 <!-- داده پیش‌فرض امن (بدون نیاز به دستکاری دستی) -->
 <script id="catalog-config" type="application/json">
-{"coachName":"مهندس سازنده (مربی تکواندو)","phone":"09120000000","instagram":"thegrid_tkd","price":"۱۲,۵۰۰,۰۰۰ تومان"}
+{"coachName":"مهندس سازنده مهدوی","phone":"09134648427","instagram":"the._.mohaji","price":"8میلیون تومان"}
 </script>
 
 <div class="container">
@@ -207,10 +207,10 @@
     <h3>🛠️ تنظیم مشخصات شما (بدون نیاز به ویرایش کد!)</h3>
     <p>مشخصات خودتان را در کادرهای زیر بنویسید و دکمه سبز «دانلود فایل نهایی مشتری» را بزنید. در فایل نهایی این کادر آبی کاملاً حذف می‌شود.</p>
     <div class="owner-grid">
-      <input type="text" id="inName" placeholder="نام شما (مثلاً: مهندس علی رضایی)" />
-      <input type="text" id="inPhone" placeholder="شماره موبایل (مثلاً: 09121234567)" />
-      <input type="text" id="inPrice" placeholder="قیمت (مثلاً: ۱۲,۵۰۰,۰۰۰ تومان)" />
-      <input type="text" id="inIg" placeholder="آیدی اینستاگرام بدون @" />
+      <input type="text" id="inName" placeholder="نام شما مهندس مهدوی" />
+      <input type="text" id="inPhone" placeholder="شماره موبایل 09134648427" />
+      <input type="text" id="inPrice" placeholder="قیمت 8میلیون تومان" />
+      <input type="text" id="inIg" placeholder="the._.mohaji" />
     </div>
     <div class="owner-actions">
       <button type="button" class="btn-owner btn-preview" id="btnApplyPreview">🔄 اعمال پیش‌نمایش</button>
@@ -282,14 +282,14 @@
 
   <!-- معرفی سازنده -->
   <div class="coach-card">
-    <h3 id="txtCoachTitle">🥋 طراحی و ساخت: مهندس سازنده</h3>
+    <h3 id="txtCoachTitle">🥋 طراحی و ساخت: مهندس مهدوی</h3>
     <p>استاد گرامی، این سامانه حاصل ترکیب تجربه مربیگری تکواندو و مهندسی الکترونیک است؛ تمام جزئیات آن بر اساس نیاز واقعی مربی و هنرجو در باشگاه طراحی شده و با گارانتی مستقیم تقدیم می‌شود.</p>
   </div>
 
   <!-- قیمت -->
   <div class="price-box">
     <span class="price-tag">💎 قیمت ویژه همکاران و مربیان محترم</span>
-    <div class="price-val" id="txtPrice">۱۲,۵۰۰,۰۰۰ تومان</div>
+    <div class="price-val" id="txtPrice">8 میلیون تومان</div>
     <div class="price-note">ارسال به سراسر کشور + ویدیوی آموزشی برنامه‌های تمرینی</div>
   </div>
 
@@ -308,7 +308,7 @@
 <div class="modal-bg" id="callModal">
   <div class="modal-card">
     <div style="font-size:15px; font-weight:bold; color:#fff;" id="modalCoachName">تماس با سازنده</div>
-    <div class="modal-phone" id="modalPhoneText">09120000000</div>
+    <div class="modal-phone" id="modalPhoneText">09134648427</div>
     <div style="display:flex; gap:8px;">
       <a href="#" id="directTelLink" class="cta-btn cta-call" style="flex:1;">📞 شماره‌گیری</a>
       <button type="button" id="btnCopyPhone" class="cta-btn cta-ig" style="flex:1;">📋 کپی شماره</button>
@@ -334,12 +334,12 @@
     var d = toEngDigits(rawPhone).replace(/\D/g, '');
     if (d.indexOf('09') === 0 && d.length === 11) return '98' + d.substring(1);
     if (d.indexOf('9') === 0 && d.length === 10) return '98' + d;
-    return d || '989120000000';
+    return d || '989910716708';
   }
 
   // خواندن اطلاعات ذخیره شده
   var cfgEl = document.getElementById('catalog-config');
-  var CFG = { coachName: 'مهندس سازنده', phone: '09120000000', instagram: 'thegrid_tkd', price: '۱۲,۵۰۰,۰۰۰ تومان' };
+  var CFG = { coachName: 'مهندس سازنده', phone: '09134648427', instagram: 'the._.mohaji', price: '8 میلیون تومان' };
   try {
     if (cfgEl && cfgEl.textContent) {
       var parsed = JSON.parse(cfgEl.textContent);
